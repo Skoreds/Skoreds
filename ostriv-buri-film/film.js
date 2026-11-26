@@ -471,7 +471,7 @@
       ctx.save(); ctx.translate(U.noise1(t * 40, 1) * a, U.noise1(t * 40, 2) * a); ctx.drawImage(cB, -20, -20, W + 40, H + 40); ctx.restore();
       const r = ctx.createRadialGradient(W / 2, H / 2, H * 0.1, W / 2, H / 2, H * 0.7); const al = Math.exp(-(t - c) * 5);
       r.addColorStop(0, `rgba(255,60,60,${0.12 * al})`); r.addColorStop(1, `rgba(209,31,58,${0.75 * al})`); ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
-      if (t - c < 0.07) { ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(0, 0, W, H); }
+      ctx.fillStyle = `rgba(255,255,255,${0.85 * Math.exp(-(t - c) * 22)})`; ctx.fillRect(0, 0, W, H);
     } else if (type === 'diag') {
       ctx.drawImage(cA, 0, 0); const p = ease.inOutCubic(seg(t, c, c + post)), L = 0.02 + p * (W + H) * 1.05;
       ctx.save(); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(L, 0); ctx.lineTo(0, L); ctx.closePath(); ctx.clip(); ctx.drawImage(cB, 0, 0); ctx.restore();
@@ -491,7 +491,7 @@
         ctx.drawImage(U.hash(i, fr, 5) > 0.5 ? cA : cB, 0, y, W, h, dx, y, W, h);
         ctx.fillStyle = U.hash(i, fr, 6) > 0.5 ? 'rgba(63,198,232,0.35)' : 'rgba(255,77,77,0.35)'; ctx.fillRect(0, y, W, h * 0.3);
       }
-      if (Math.abs(t - c) < 0.04) { ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(0, 0, W, H); }
+
     }
   }
 
@@ -517,6 +517,7 @@
       for (let k = 0; k < SCENES.length; k++) { const [pre, post] = DUR[SCENES[k].tr]; if (t >= SCENES[k].t0 - pre && t < SCENES[k].t0 + post) tk = k; }
       if (tk >= 0) composite(ctx, tk, t);
       else { ctx.save(); ctx.scale(W / 180, H / 320); SC[SCENES[i].id](ctx, t, t - SCENES[i].t0); ctx.restore(); }
+      for (const m of [ev.poof, ev.bubble, ev.split, ev.glitch]) if (t >= m && t < m + 0.3) { ctx.fillStyle = `rgba(255,255,255,${0.8 * Math.exp(-(t - m) * 20)})`; ctx.fillRect(0, 0, W, H); }
       if (!(t >= ev.black && t < ev.wake)) Subs.draw(ctx, t, S.subtitles, { style: 'pop', fam: 'Russo One', size: 56, y: G.SAFE.y + G.SAFE.h - 30 });
     },
     post: { paper: 0, vignette: 0.28, grain: 0.03 },

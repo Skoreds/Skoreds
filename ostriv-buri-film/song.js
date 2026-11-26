@@ -86,10 +86,10 @@ fx.addMono(I.noiseSweep(0.4, 600, 5000, { q: 1.2, pink: true }), T(12) - 0.25, 0
 fx.addMono(I.thwack(), ev.clawOut, 0.4);
 thunder(ev.stormIn, 0.7); drums.addMono(CR, ev.stormIn, 0.3);
 fx.addMono(I.noiseSweep(1.0, 200, 3000, { q: 0.7, pink: true }), ev.stormIn - 0.5, 0.25);
-thunder(ev.bolt1, 0.55); thunder(ev.bolt2, 0.55);
+thunder(ev.bolt1, 0.55); thunder(ev.bolt2, 0.55); for (const b of [ev.bolt1, ev.bolt2]) { fx.addMono(I.thwack(), b, 0.7); fx.addMono(I.tvClick(), b, 0.6); }
 thunder(ev.hit, 0.8); drums.addMono(CR, ev.hit, 0.3);
 fx.addMono(I.thud(90, 0.1), ev.box2, 0.5); fx.addMono(I.thud(100, 0.1), ev.box3, 0.5);
-fx.addMono(I.thwack(), ev.split, 0.5); fx.addMono(I.noiseSweep(0.5, 6000, 500, { q: 1, pink: true }), ev.split, 0.3);
+fx.addMono(I.thwack(), ev.split, 0.5); fx.addMono(I.pop(0.8), ev.split, 0.7); fx.addMono(I.tvClick(), ev.split, 0.5); fx.addMono(I.noiseSweep(0.5, 6000, 500, { q: 1, pink: true }), ev.split, 0.3);
 fx.addMono(I.bell ? I.bell(880, 1.2, 2, 1.4) : I.pop(2), ev.reveal, 0.25);
 drums.addMono(CR, ev.burst, 0.45); fx.addMono(I.subBoom(1.6), ev.burst, 0.6); kicks.push(ev.burst);
 fx.addMono(I.chipNoise('snare', 3), ev.glitch, 0.6); fx.addMono(I.tvClick(), ev.glitch, 0.5);
