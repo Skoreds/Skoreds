@@ -28,7 +28,7 @@ def mat(c,rough=.65,bump=.15,scale=6,kind=None,c2=None,emit=0):
     h=n.outputs[0]
     if kind=='stripe':
         a=N('ShaderNodeSeparateXYZ'); L(tc.outputs['Object'],a.inputs[0]); at=N('ShaderNodeMath'); at.operation='ARCTAN2'; L(a.outputs[0],at.inputs[0]); L(a.outputs[1],at.inputs[1])
-        mu=N('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=22; L(at.outputs[0],mu.inputs[0]); si=N('ShaderNodeMath'); si.operation='SINE'; L(mu.outputs[0],si.inputs[0])
+        mu=N('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=17; L(at.outputs[0],mu.inputs[0]); si=N('ShaderNodeMath'); si.operation='SINE'; L(mu.outputs[0],si.inputs[0])
         r=N('ShaderNodeValToRGB'); r.color_ramp.elements[0].color=(*c,1); r.color_ramp.elements[1].color=(*c2,1); r.color_ramp.elements[0].position=.6; r.color_ramp.elements[1].position=.7; L(si.outputs[0],r.inputs[0]); L(r.outputs[0],b.inputs['Base Color'])
     if kind=='stone':
         v=N('ShaderNodeTexVoronoi'); v.feature='DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value=scale; L(tc.outputs['Object'],v.inputs['Vector'])
@@ -41,19 +41,22 @@ def mat(c,rough=.65,bump=.15,scale=6,kind=None,c2=None,emit=0):
         mx=N('ShaderNodeMix'); mx.data_type='RGBA'; L(r.outputs[0],mx.inputs[0]); mx.inputs[6].default_value=(*c2,1); L(cr.outputs[0],mx.inputs[7]); L(mx.outputs[2],b.inputs['Base Color'])
         n.inputs['Scale'].default_value=scale*9; n.inputs['Detail'].default_value=6; ad=N('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; L(n.outputs[0],ad.inputs[0]); ad.inputs[1].default_value=.18; L(r.outputs[0],ad.inputs[2]); h=ad.outputs[0]
     if kind=='knit' or kind=='stripe':
-        wv=N('ShaderNodeTexWave'); wv.bands_direction='Z'; wv.inputs['Scale'].default_value=scale*(1 if kind=='knit' else 2.2); wv.inputs['Distortion'].default_value=1.2; L(tc.outputs['Object'],wv.inputs['Vector']); n.inputs['Detail'].default_value=8; ad=N('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; L(wv.outputs[1],ad.inputs[0]); ad.inputs[1].default_value=.55 if kind=='knit' else .25; L(n.outputs[0],ad.inputs[2]); h=ad.outputs[0]
+        wv=N('ShaderNodeTexWave'); wv.bands_direction='Z'; wv.inputs['Scale'].default_value=scale*(1 if kind=='knit' else 2.2); wv.inputs['Distortion'].default_value=1.2; L(tc.outputs['Object'],wv.inputs['Vector']); n.inputs['Detail'].default_value=8; ad=N('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; L(wv.outputs[1],ad.inputs[0]); ad.inputs[1].default_value=.55 if kind=='knit' else .06; L(n.outputs[0],ad.inputs[2]); h=ad.outputs[0]
         if kind=='knit':
             r=N('ShaderNodeValToRGB'); r.color_ramp.elements[0].color=(*[a*.45 for a in c],1); r.color_ramp.elements[1].color=(*c,1); r.color_ramp.elements[1].position=.6; L(wv.outputs[1],r.inputs[0]); L(r.outputs[0],b.inputs['Base Color'])
+    if kind=='clay':
+        n.inputs['Detail'].default_value=3; n.inputs['Distortion'].default_value=1.1; n2=N('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=scale*9; n2.inputs['Detail'].default_value=5; L(tc.outputs['Object'],n2.inputs['Vector']); ad=N('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; L(n2.outputs[0],ad.inputs[0]); ad.inputs[1].default_value=.22; L(n.outputs[0],ad.inputs[2]); h=ad.outputs[0]
+        r=N('ShaderNodeValToRGB'); r.color_ramp.elements[0].color=(*[a*.72 for a in c],1); r.color_ramp.elements[1].color=(*[min(1,a*1.12) for a in c],1); r.color_ramp.elements[0].position=.3; r.color_ramp.elements[1].position=.62; L(n.outputs[0],r.inputs[0]); L(r.outputs[0],b.inputs['Base Color'])
     if kind=='wood':
         mp=N('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(6,6,.5); L(tc.outputs['Object'],mp.inputs[0]); L(mp.outputs[0],n.inputs['Vector']); n.inputs['Detail'].default_value=8
         r=N('ShaderNodeValToRGB'); r.color_ramp.elements[0].color=(*[a*.4 for a in c],1); r.color_ramp.elements[1].color=(*[min(1,a*1.35) for a in c],1); r.color_ramp.elements[0].position=.32; r.color_ramp.elements[1].position=.68; L(n.outputs[0],r.inputs[0]); L(r.outputs[0],b.inputs['Base Color'])
     if kind=='skin':
-        n.inputs['Detail'].default_value=5; r=N('ShaderNodeValToRGB'); r.color_ramp.elements[0].color=(*c,1); r.color_ramp.elements[1].color=(*c2,1); r.color_ramp.elements[0].position=.44; r.color_ramp.elements[1].position=.66; L(n.outputs[0],r.inputs[0]); L(r.outputs[0],b.inputs['Base Color'])
+        n.inputs['Detail'].default_value=5; r=N('ShaderNodeValToRGB'); r.color_ramp.elements[0].color=(*c,1); r.color_ramp.elements[1].color=(*c2,1); r.color_ramp.elements[0].position=.53; r.color_ramp.elements[1].position=.585; L(n.outputs[0],r.inputs[0]); L(r.outputs[0],b.inputs['Base Color'])
         v=N('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value=scale*9; L(tc.outputs['Object'],v.inputs['Vector']); n2=N('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=scale*4; n2.inputs['Detail'].default_value=6; L(tc.outputs['Object'],n2.inputs['Vector']); ad=N('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; L(v.outputs[0],ad.inputs[0]); ad.inputs[1].default_value=.35; L(n2.outputs[0],ad.inputs[2]); h=ad.outputs[0]
     if kind=='mottle':
         r=N('ShaderNodeValToRGB'); r.color_ramp.elements[0].color=(*c,1); r.color_ramp.elements[1].color=(*c2,1); r.color_ramp.elements[0].position=.42; r.color_ramp.elements[1].position=.62; L(n.outputs[0],r.inputs[0]); L(r.outputs[0],b.inputs['Base Color'])
     if bump:
-        bp=N('ShaderNodeBump'); bp.inputs['Strength'].default_value=bump; bp.inputs['Distance'].default_value={'cobble':.5,'skin':.25,'stripe':.35,'knit':.22}.get(kind,.1); L(h,bp.inputs['Height']); L(bp.outputs[0],b.inputs['Normal'])
+        bp=N('ShaderNodeBump'); bp.inputs['Strength'].default_value=bump; bp.inputs['Distance'].default_value={'cobble':.5,'skin':.25,'stripe':.35,'knit':.22,'clay':.16}.get(kind,.1); L(h,bp.inputs['Height']); L(bp.outputs[0],b.inputs['Normal'])
     haze(m); M[k]=m; return m
 def fin(o,m,par=None,smooth=True):
     if m: o.data.materials.append(m)
@@ -155,44 +158,93 @@ def tree(x,y,s=1):
     cyl((x,y,1.6*s),.45*s,3.4*s,mat((.18,.08,.035),.9,.5,3,'wood'),r2=.3*s)
     for i in range(9): ball((x+R.uniform(-1.6,1.6)*s,y+R.uniform(-1.3,1.3)*s,(4.6+R.uniform(-1,1.9))*s),R.uniform(1.1,1.7)*s,mat([(.07,.24,.04),(.1,.3,.05)][i%2],.9,1,2.5),seg=20)
 SK=(.86,.6,.42); K=(.02,.015,.015); W=(.92,.92,.9)
-def person(loc,rz=0,shirt=(.05,.28,.75),pants=(.1,.06,.04),skin=SK,hair=(.65,.16,.03),style='messy',arms=(0,0),face='happy',extra=None,sc=1,cheap=False):
-    """faces -Y. height ~5.2"""
-    e=empty(loc,rz,sc); c=mat(shirt,.85,.35,7,'knit') if not cheap else mat(shirt,.8,.3,9); s=mat(skin,.5,.12,30); p=mat(pants,.8,.4,14); h=mat(hair,.45,.5,9)
-    for x in(-.5,.5): box((x,0,1.05),(.96,1,1.9),p,e); box((x,-.12,.14),(1,1.3,.3),mat((.3,.03,.02)),e); box((x,-.12,.03),(1.03,1.34,.12),mat(W),e)
-    box((0,0,3),(2,1.05,2),c,e,bev=.18)
-    for sgn,a in((-1,arms[0]),(1,arms[1])):
-        q=empty((sgn*1.45,0,3.75),0,1,e); q.rotation_euler=(-a,sgn*-.12,0); box((0,0,-.55),(.92,.96,1.45),c,q,bev=.2); box((0,0,-1.5),(.88,.92,.6),s,q,bev=.2)
-    if not cheap:
-        bt=mat((.9,.75,.4),.3,0)
-        if extra not in('scarf','apron'):
-            for z in(2.4,2.9,3.4): cyl((0,-.55,z),.09,.08,bt,e,rot=(math.pi/2,0,0),seg=12)
-        box((0,0,2.08),(2.06,1.1,.2),mat((.12,.05,.02),.5),e,bev=.05); box((0,-.57,2.08),(.36,.08,.3),bt,e,bev=.03)
-        for x in(-.5,.5):
-            for q in range(3): box((x,-.74,.26+q*.0),(.42,.05,.05),mat(W),e,rot=(0,0,0),bev=0) if q==0 else box((x,-.5+q*-.1,.34),(.4,.05,.05),mat(W),e,bev=0)
-    hd=empty((0,0,4),0,1,e); cyl((0,0,.72),.74,1.35,s,hd,bev=.28)
-    k=mat(K,.2,0)
-    for x in(-.27,.27):
-        ball((x,-.7,.82),(.1,.07,.17),k,hd,seg=16); ball((x-.03,-.765,.9),.045,mat(W,emit=1.5),hd,seg=8); ball((x+.03,-.77,.74),.022,mat(W,emit=1),hd,seg=8); ball((x*1.65,-.61,.5),(.12,.04,.07),mat((.95,.35,.25),.7,0),hd,seg=12)
-        box((x,-.72,1.1),(.24,.06,.06),h,hd,rot=(0,(.3 if x<0 else -.3)*(1 if face=='sad' or face=='fear' else -.4),0),bev=.02)
-    if face=='happy': tube([(-.22,-.72,.48),(0,-.79,.36),(.22,-.72,.48)],.035,k,hd,3)
-    elif face=='fear': ball((0,-.72,.42),(.14,.06,.18),mat((.2,.01,.01)),hd,seg=16)
-    else: tube([(-.2,-.72,.38),(0,-.78,.5),(.2,-.72,.38)],.035,k,hd,3)
-    if style in('messy','bun'):
-        ball((0,.08,1.1),(.84,.82,.52),h,hd)
-        for i in range(10 if cheap else 26):
-            a=i/26*math.tau*(2.6 if cheap else 1); r=.62; ball((math.sin(a)*r,-math.cos(a)*r+.06,1.18+R.uniform(-.08,.14)),(.2,.2,.32),h,hd,rot=(math.cos(a)*.9,math.sin(a)*.9,0),seg=12)
-        if style=='bun': ball((0,.3,1.75),.4,h,hd)
-    if style in('straw','hat'):
-        hc=mat((.85,.6,.15) if style=='straw' else extra or (.7,.1,.05),.8,.5,14); cyl((0,0,1.3),1.25,.12,hc,hd,bev=.05); cyl((0,0,1.6),.72,.62,hc,hd,r2=.55 if style=='straw' else .12,bev=.08); cyl((0,0,1.4),.76,.18,mat((.05,.3,.15)),hd)
+def lock(p0,p1,p2,w,th,m,par=None,N=(0,-1,0),base=.6,n=9,k=8):
+    """flattened tapered strand along a bezier; N = facing normal"""
+    p0,p1,p2,N=V(p0),V(p1),V(p2),V(N); vs=[]; fs=[]
+    for i in range(n+1):
+        t=i/n; c=p0*(1-t)**2+p1*2*t*(1-t)+p2*t*t; T=((p1-p0)*(1-t)+(p2-p1)*t); T.normalize(); X=T.cross(N)
+        if X.length<.05: X=T.cross(V((.3,.2,1)))
+        X.normalize(); Y=X.cross(T); f=(base+(1-base)*math.sin(min(t/.4,1)*math.pi/2)) if t<.4 else max(.02,(1-((t-.4)/.6)**2.1))
+        for q in range(k): a=q/k*math.tau; vs.append(c+X*math.cos(a)*w*f+Y*math.sin(a)*th*f)
+    for i in range(n):
+        for q in range(k): fs.append((i*k+q,i*k+(q+1)%k,(i+1)*k+(q+1)%k,(i+1)*k+q))
+    fs+=[tuple(range(k))[::-1],tuple(n*k+q for q in range(k))]
+    o=mesh(vs,fs,m,True); o.parent=par; return o
+def locks(L,m,par): # merge many strands into one mesh
+    vs=[];fs=[]
+    for a in L:
+        o=lock(*a[0],m=None,**a[1]); k=len(vs); vs+=[tuple(v.co) for v in o.data.vertices]; fs+=[tuple(q+k for q in p.vertices) for p in o.data.polygons]; me=o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
+    o=mesh(vs,fs,m,True); o.parent=par; return o
+def person(loc,rz=0,shirt=(.05,.28,.75),pants=(.1,.06,.04),skin=SK,hair=(.65,.16,.03),style='messy',arms=(0,0),face='happy',extra=None,sc=1,cheap=False,trim=(.86,.78,.6),belly=False,hatc=None,vest=False,out=(.1,.1),shoe=(.16,.055,.025)):
+    e=empty(loc,rz,sc); c=mat(shirt,.62,.3,2.4,'clay'); s=mat(skin,.5,.18,5,'clay'); p=mat(pants,.7,.28,3,'clay'); h=mat(hair,.42,.25,6); tr=mat(trim,.7,.4,5,'clay'); wh=mat((.88,.87,.83),.6); sh=mat(shoe,.5,.15,5); k=mat(K,.12,0)
+    for x in(-.505,.505):
+        box((x,0,1.28),(.99,1.0,1.5),p,e,bev=.05); box((x,-.06,.38),(1.02,1.16,.42),sh,e,bev=.07); box((x,-.07,.11),(1.07,1.24,.2),wh,e,bev=.04)
+        for q in(0,1): box((x,-.42-q*.17,.6),(.52,.07,.045),wh,e,bev=.015)
+    box((0,0,3),(2.02,1.04,2),c,e,bev=.09)
+    if belly: ball((0,-.36,2.85),(1.02,.86,.98),c,e)
+    if vest: box((0,-.5,3.0),(.5,.1,1.95),tr,e,bev=.03); [cyl((.0,-.57,2.4+q*.4),.055,.06,wh,e,rot=(math.pi/2,0,0),seg=10) for q in range(4)]
+    for sg,a,ou in((-1,arms[0],out[0]),(1,arms[1],out[1])):
+        q=empty((sg*1.52,0,3.8),0,1,e); q.rotation_euler=(-a,-sg*ou,0)
+        box((0,0,-.42),(1,1.03,1.3),c,q,bev=.1); box((0,0,-1.12),(1.08,1.1,.2),tr,q,bev=.06); box((0,0,-1.5),(.93,.95,.62),s,q,bev=.17)
+    hd=empty((0,0,4),0,1,e); cyl((0,0,.7),.75,1.36,s,hd,bev=.24)
+    F=lambda x,z,o=0:(x,-math.sqrt(max(.01,.75**2-x*x))-o,z)
+    for g in(-1,1):
+        x=g*.27; ball(F(x,.74,-.03),(.115,.06,.2),k,hd,rot=(0,0,g*.36),seg=20); ball(F(x-.035,.83,.02),.045,mat(W,emit=1.6),hd,seg=8); ball(F(x+.035,.66,.02),.025,mat(W,emit=1.6),hd,seg=8)
+        t={'happy':.03,'sad':-.07,'fear':.09}.get(face,0); tube([F(g*.16,1.06+t,.01),F(g*.28,1.1+abs(t)*.3,.01),F(g*.43,1.05-t,.01)],[.02,.034,.012],mat(tuple(a*.45 for a in hair)),hd,3)
+        for q in(0,1): tube([F(g*(.36),.84-q*.07,.0),F(g*(.43),.89-q*.07,.01)],[.016,.005],k,hd,2)
+    if extra!='beard':
+        if face=='happy': tube([F(-.2,.42,.005),F(-.1,.34,.01),F(.1,.34,.01),F(.2,.42,.005)],.024,k,hd,3)
+        elif face=='fear': ball(F(0,.36,-.02),(.12,.05,.16),mat((.09,.005,.01),.3),hd,seg=20); ball(F(0,.29,.0),(.07,.045,.06),mat((.6,.1,.1),.4),hd,seg=12)
+        elif face=='open': ball(F(0,.38,-.03),(.23,.06,.15),mat((.12,.005,.01),.3),hd,seg=20); box(F(0,.47,.0),(.32,.05,.06),wh,hd,bev=.02)
+        else: tube([F(-.17,.36,.005),F(-.06,.42,.01),F(.06,.36,.01),F(.17,.41,.005)],.024,k,hd,3)
+    # hair: grooved strands radiating from the crown
+    n=22 if cheap else 38; L=[]; tidy=style in('bun','straw','hat','tall','chef'); hat=style in('straw','hat','tall','chef')
+    ball((0,.05,1.12),(.78,.78,.42 if not hat else .1),h,hd)
+    for lay in range(1 if cheap else 2):
+        for i in range(n):
+            a=(i+lay*.5)/n*math.tau+R.uniform(-.05,.05); f=math.cos(a); ze=(1.02 if f>.72 else .78 if f>.35 else .5 if f>-.2 else .15)+R.uniform(-.08,.06)+(lay*.12); r=(.76 if hat else .8)+lay*(.02 if hat else .05)+(0 if tidy else R.uniform(0,.12)); d=V((math.sin(a),-math.cos(a),0))
+            ht=-.42 if hat else 0; L.append(((V((0,.05,1.5+lay*.07+ht))+d*.12,d*(r+(.02 if hat else .1))+V((0,0,1.6+lay*.05+ht)),d*r+V((R.uniform(-.09,.09)*(0 if tidy else 1),0,ze))),dict(w=.125 if not cheap else .19,th=.07,N=tuple(d+V((0,0,.5))),n=7,k=6,base=.5)))
+    if style=='messy':
+        for i in range(7): a=R.uniform(0,6.28); d=V((math.sin(a),-math.cos(a),0)); L.append(((d*.2+V((0,0,1.45)),d*.35+V((0,0,1.75)),d*.75+V((0,0,1.68+R.uniform(-.1,.12)))),dict(w=.13,th=.07,N=(0,0,1),n=6,k=6)))
+    locks(L,h,hd)
+    if style=='bun': ball((0,.22,1.78),.36,mat(tuple(a*.6 for a in hair),.5,.4,7),hd); bpy_t=torus((0,.2,1.55),.2,.06,mat((.45,.1,.55),.6),hd)
+    if style=='straw':
+        hc=mat(hatc or (.82,.56,.17),.75,.7,9,'knit'); cyl((0,0,1.27),1.36,.1,hc,hd,bev=.045,seg=48); ball((0,0,1.33),(.8,.8,.56),hc,hd); cyl((0,0,1.42),.815,.2,mat((.02,.32,.2),.6,.3,4),hd,bev=.03,seg=48)
+        for q in(1.36,1.12): torus((0,0,1.33),q-.06,.03,hc,hd)
+    if style=='hat':
+        hc=mat(hatc or (.62,.07,.05),.85,.6,4,'knit'); cyl((0,0,1.26),1.1,.12,hc,hd,bev=.05,seg=40)
+        for q in range(6): cyl((R.uniform(-.02,.02)+q*q*.006,0,1.42+q*.2),.76-q*.115,.24,hc,hd,r2=.68-q*.115,bev=.03,seg=28)
+        torus((0,0,1.36),.74,.06,mat((.9,.6,.1),.6),hd)
+    if style=='tall': hc=c; cyl((0,0,1.32),1.12,.12,hc,hd,bev=.04,seg=40); cyl((0,0,1.95),.78,1.2,hc,hd,r2=.84,bev=.05,seg=40); cyl((0,0,1.5),.81,.22,mat(tuple(a*.6 for a in shirt),.7),hd,seg=40)
+    if style=='chef': cyl((0,0,1.5),.76,.6,wh,hd,bev=.05); [ball((math.sin(q)*.45,math.cos(q)*.45,1.98),(.5,.5,.38),wh,hd,seg=20) for q in range(6)]; ball((0,0,2.1),(.6,.6,.4),wh,hd)
     if extra=='beard':
-        b=mat(W,.7,.5,10); ball((0,-.52,.2),(.62,.36,.6),b,hd)
-        for x in(-.2,.2): ball((x,-.8,.5),(.27,.12,.12),b,hd,seg=16)
+        b=mat((.9,.89,.86),.55,.3,6); B=[]
+        for i in range(13): u=(i-6)/6; x=u*.6; B.append((((x,-math.sqrt(.75**2-x*x)-.0,.5+abs(u)*.12),(x*1.08,-math.sqrt(.75**2-x*x)-.2,.15),(x*.8,-math.sqrt(.75**2-x*x)-.05,-.32+abs(u)**2*.35)),dict(w=.085,th=.09,N=(0,-1,0),base=.8)))
+        for g in(-1,1):
+            for q in range(3): B.append((((0,-.84,.54-q*.03),(g*.3,-.92,.54-q*.05),(g*.66,-.62,.44+q*.05)),dict(w=.1,th=.07,N=(0,-1,0),base=.8)))
+        locks(B,b,hd)
+        for g in(-1,1): tube([F(g*.12,1.02,.02),F(g*.28,1.08,.05),F(g*.46,.98,.01)],[.05,.07,.02],b,hd,4)
     if extra=='scarf':
-        for z in(2.7,3.2): box((0,0,z),(2.04,1.09,.13),mat(W),e,bev=.03)
-        bpy.ops.mesh.primitive_torus_add(major_radius=.66,minor_radius=.2,location=(0,0,4.05)); o=bpy.context.object; fin(o,mat((.95,.48,.05),.9,.6,8,'knit'),e); box((.45,-.62,3.4),(.4,.16,1.2),mat((.95,.48,.05),.9,.6,8,'knit'),e)
-    if extra=='apron': box((0,-.56,2.7),(1.4,.1,2),mat(W),e); tube([(-.27,-.8,.82),(0,-.82,.84),(.27,-.8,.82)],.03,mat((.5,.35,.05),.3),hd,3)
-    if style=='bun': cyl((0,0,1.35),1.35,1.8,c,e,r2=1.0,bev=.1)
+        for z in(2.72,3.12): box((0,0,z),(2.05,1.07,.13),wh,e,bev=.02); [box((g*1.52,0,z),(.01,.01,.01),wh,e,bev=0) for g in(-1,1)]
+        o=mat((.95,.5,.04),.75,.5,5,'knit'); rd=mat((.85,.2,.02),.75,.4,5); torus((0,-.02,4.06),.66,.17,o,e); torus((0,-.04,4.2),.6,.13,o,e)
+        for q in range(5): box((.42,-.6,3.78-q*.26),(.42,.13,.24),o if q%2==0 else o,e,bev=.03); box((.42,-.64,3.66-q*.26),(.43,.1,.05),rd,e,bev=.01)
+    if extra=='apron':
+        ap=mat((.87,.84,.76),.7,.6,3,'clay'); box((0,-.55,2.95),(1.35,.08,1.75),ap,e,bev=.03); box((.25,-.61,2.5),(.6,.05,.5),ap,e,bev=.02)
+        for g in(-1,1): box((g*.52,-.5,3.9),(.24,.2,.3),ap,e,bev=.03); [box((g*.86,-.53,2.35+q*.3),(.36,.06,.1),wh,e,bev=.02) for q in range(5)]
+        go=mat((.75,.5,.08),.2,0)
+        for g in(-1,1): o=torus((g*.27,-.79,.72),.225,.022,go,hd); o.rotation_euler=(math.pi/2,0,g*.25)
+        tube([(-.06,-.83,.75),(0,-.85,.78),(.06,-.83,.75)],.02,go,hd,3)
+        # short pleated skirt
+        n_=56; vs=[];fs=[]
+        for j_ in range(5):
+            for i in range(n_): a=i/n_*math.tau; t=j_/4; r=(1.0+.42*t)*(1+.045*t*math.sin(a*14)); sx=abs(math.sin(a))**.6*(1 if math.sin(a)>0 else -1); cy=abs(math.cos(a))**.6*(1 if math.cos(a)>0 else -1); vs.append((sx*r*1.03,-cy*r*.62,2.25-t*1.05))
+        for j_ in range(4):
+            for i in range(n_): fs.append((j_*n_+i,j_*n_+(i+1)%n_,(j_+1)*n_+(i+1)%n_,(j_+1)*n_+i))
+        mesh(vs,fs,c,True).parent=e
     return e
+def torus(loc,R1,r,m,par=None,n=40,k=12):
+    vs=[((R1+r*math.cos(b))*math.cos(a),(R1+r*math.cos(b))*math.sin(a),r*math.sin(b)) for a in(i/n*math.tau for i in range(n)) for b in(j/k*math.tau for j in range(k))]
+    o=mesh(vs,[(i*k+j,((i+1)%n)*k+j,((i+1)%n)*k+(j+1)%k,i*k+(j+1)%k) for i in range(n) for j in range(k)],m,True); o.location=loc; o.parent=par; return o
 def house(loc,rz,wall=(.85,.76,.58),roof=(.6,.07,.04),w=8,h=9,d=8,sign_=None,cheap=False):
     e=empty(loc,rz); wm=mat(wall,.9,.3,3); wd=mat((.23,.095,.04),.75,.6,2.2,'wood'); rm=mat(roof,.7,.8,4); wm=mat(wall,.9,.5,1.6,'mottle',tuple(a*.78 for a in wall)); st=mat((.33,.29,.25),.9,.9,1.3,'cobble',(.1,.09,.08))
     box((0,0,h/2),(w,d,h),wm,e,bev=.05); f=-d/2-.05; rh=w*.75
@@ -250,44 +302,73 @@ def hand(par,loc,rot,sc,curl=.35,left=1):
     bpy.context.view_layer.objects.active=obs[0]; bpy.ops.object.join(); o=bpy.context.object; bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
     r=o.modifiers.new('r','REMESH'); r.mode='VOXEL'; r.voxel_size=.2; r.use_smooth_shade=True; s=o.modifiers.new('s','SMOOTH'); s.iterations=9; s.factor=.6
     o.data.materials.clear(); o.data.materials.append(mat((.74,.45,.3),.45,.45,.4,'skin',(.6,.33,.21))); o.parent=e; return e
+def fuse(P,m,par,vox):
+    obs=[]
+    for c_,r_ in P: o=ball(c_,r_,None,seg=32); o.data=o.data.copy(); obs.append(o)
+    bpy.context.view_layer.update(); bpy.ops.object.select_all(action='DESELECT')
+    for o in obs: o.select_set(True)
+    bpy.context.view_layer.objects.active=obs[0]; bpy.ops.object.join(); o=bpy.context.object; bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
+    r=o.modifiers.new('r','REMESH'); r.mode='VOXEL'; r.voxel_size=vox; r.use_smooth_shade=True; q=o.modifiers.new('s','SMOOTH'); q.iterations=7; q.factor=.6
+    o.data.materials.clear(); o.data.materials.append(m); o.parent=par; return o
 def giant(loc,rz=0,sc=1,armR=None,armL=None,handR=(0,0,0),handL=(0,0,0),look=(0,0),curl=.35,mood='kind',handsc=1.0):
     """height ~74, faces -Y; arm targets in local coordinates"""
-    e=empty(loc,rz,sc); g=mat((.06,.13,.05),.9,.55,1.2,'stripe',(.17,.25,.09)); gp=mat((.075,.15,.06),.9,.55,1.1,'knit'); red=mat((.5,.03,.02),.95,.8,1.0,'knit'); br=mat((.16,.07,.03),.8,.5,.6,'wood'); sk=mat((.74,.45,.3),.45,.45,.33,'skin',(.55,.29,.18)); hr=mat((.12,.05,.02),.55,.6,1.5)
+    e=empty(loc,rz,sc); g=mat((.06,.13,.05),.9,.55,1.2,'stripe',(.13,.21,.075)); gp=mat((.075,.15,.055),.85,.5,1.0,'clay'); red=mat((.52,.03,.02),.95,.8,1.7,'knit'); br=mat((.16,.07,.03),.8,.5,.6,'wood'); sk=mat((.8,.52,.36),.42,.4,.42,'skin',(.5,.26,.155)); hr=mat((.085,.036,.017),.38,.2,1.2)
     for s in(-1,1): tube([(s*5,0,22),(s*5.4,0,12),(s*5.4,0,3)],[4.6,4.2,4],br,e); ball((s*5.6,-3,2),(4.6,7.6,3.2),mat((.07,.03,.02),.5,.2),e); cyl((s*5.4,0,6),5,2,mat((.75,.62,.45),.9,.5),e,bev=.8)
     # coat profile
-    prof=[(13.5,14),(13.2,20),(11.6,28),(12.2,36),(12.8,43),(10.5,49),(5,52.5),(0,53)]
+    prof=[(14.6,13),(14.0,20),(12.7,27.4),(13.9,33),(14.4,41),(12.4,48),(6,52.5),(0,53)]
     me=bpy.data.meshes.new('b'); n=64; vs=[(math.sin(i/n*math.tau)*r,-math.cos(i/n*math.tau)*r*.72,z) for r,z in prof for i in range(n)]; fs=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(len(prof)-1) for i in range(n)]; me.from_pydata(vs,[],fs); o=bpy.data.objects.new('b',me); bpy.context.collection.objects.link(o); u=o.modifiers.new('s','SUBSURF'); u.levels=2; u.render_levels=2; fin(o,g,e)
-    bpy.ops.mesh.primitive_torus_add(major_radius=11.8,minor_radius=.95,location=(0,0,28)); o=bpy.context.object; o.scale=(1.03,.76,1); fin(o,mat((.2,.07,.03),.5,.2),e); box((0,-9.6,28),(3.6,1,3),mat((.8,.5,.08),.3,.1),e,bev=.4)
-    for x,z,c,r in((-6,41,(.8,.25,.03),.12),(6.4,35.5,(.07,.2,.4),-.1),(-6,22,(.5,.05,.03),.1),(6,20.5,(.8,.5,.08),-.15)): box((x,-8.3 if z>30 else -8.9,z),(3.8,.7,3.8),mat(c,.95,.7,1.6,'knit'),e,rot=(0,r,x*.05),bev=.2); [box((x+a_*1.75,(-8.3 if z>30 else -8.9)-.38,z+b_*1.75),(.5 if b_ in(-1,1) and abs(a_)<1 else .16,.12,.16 if b_ in(-1,1) and abs(a_)<1 else .5),mat((.9,.8,.6)),e,bev=0) for a_,b_ in((-.6,1),(0,1),(.6,1),(-.6,-1),(0,-1),(.6,-1),(-1,-.5),(-1,.4),(1,-.5),(1,.4))]
-    for z in(33,38,43): cyl((0,-9.2,z),1,.7,br,e,rot=(math.pi/2,0,0),bev=.2); [ball((dx,-9.65,z+dz),.13,mat(K),e,seg=8) for dx in(-.3,.3) for dz in(-.3,.3)]
-    for z,r in((51.5,7.2),(54,6.4)): bpy.ops.mesh.primitive_torus_add(major_radius=r-1.2,minor_radius=2.1,location=(0,-.4,z)); fin(bpy.context.object,red,e)
-    box((4.6,-9.6,44),(4,1.1,14),red,e,rot=(.06,-.04,0),bev=.4)
-    for i in range(5): box((3.3+i*.75,-10.1,36.4),(.45,.6,2.2),mat((.85,.75,.5)),e)
-    h=empty((0,-1,56),look[0],1,e); h.rotation_euler=(look[1],0,look[0])
-    ball((0,0,7.6),(7,6.8,8.4),sk,h,seg=48); ball((0,-7,6.6),(2.1,2.6,2.1),sk,h); ball((0,-5.9,8.6),(1.2,1.6,2.6),sk,h)
-    for s in(-1,1):
-        ball((s*1.5,-6.7,6),(1.1,1.4,1.1),sk,h); ball((s*7,0,7.2),(1.1,1.8,2.4),sk,h); ball((s*4,-4.7,4.9),(2.2,1.9,1.8),sk,h)
-        ball((s*2.9,-5.4,9.7),(1.85,1.5,1.75),mat((.95,.93,.85),.15,0),h); ball((s*2.75,-6.62,9.5),(1,.42,1.02),mat((.85,.42,.02),.15,0,emit=.25),h); ball((s*2.7,-6.98,9.45),(.5,.18,.54),mat(K,.1,0),h); ball((s*2.7-.35,-7.1,9.9),.2,mat(W,emit=2),h,seg=12)
-        ball((s*2.9,-5.2,10.7),(2.1,1.75,1.1),sk,h,rot=(.25,0,0)); q=.18 if mood=='kind' else -.25
-        tube([(s*1,-7,11.9+q*2),(s*2.9,-6.9,12.6),(s*5,-5.4,11.8-q)],[.45,.7,.35],hr,h,5)
-        tube([(s*.1,-7.9,4.7),(s*2.4,-7.8,4.2),(s*4.7,-6.5,3.9),(s*6.4,-4.9,5.3)],[1.05,1.1,.75,.2],hr,h,6)
-    ball((0,-6.6,2.9),(1.9,.7,.5),mat((.45,.1,.07)),h)
-    for k,z in enumerate((13.2,14.4,15.6)): tube([(-3.4+k*.4,-5.2+k*.75,z),(0,-5.6+k*.75,z+.35),(3.4-k*.4,-5.2+k*.75,z)],[.12,.34,.12],sk,h,4)
-    for s in(-1,1):
-        for k in range(3): tube([(s*(4.9+k*.35),-4.7+k*.3,9.6-k*.5),(s*(6.1+k*.2),-3.2,9.8-k*1.1)],[.22,.08],sk,h,3)
-        tube([(s*1.4,-6.1,7.9),(s*3,-6.2,7.55),(s*4.8,-5,8.2)],[.15,.42,.15],sk,h,4)
-        for k in range(12): t_=k/11; x_=1+t_*4.1; tube([(s*x_,-7.05+t_*t_*1.6,12.1+math.sin(t_*3)*.5+q*(1-t_)*1.5),(s*(x_+.9),-7.2+t_*t_*1.7,12.9+math.sin(t_*3)*.35)],[.3,.06],hr,h,3)
-        for k in range(16): t_=k/15; x_=.3+t_*5.6; tube([(s*x_,-8.7+t_*t_*3,4.9-t_*.8),(s*(x_+.7),-8.6+t_*t_*3,3.6-t_*.3+t_**4*1.2)],[.42,.1],hr,h,3)
-    for i in range(16): ball((R.uniform(-5,5),0,0),.01,sk,h,seg=8)
-    for i in range(44):
-        x=R.uniform(-1,1); X=6.2*math.sin(x*1.25); y=-7*math.cos(x*1.25); top=1.6+abs(x)*3.4; l=12-abs(x)*6+R.uniform(-2,1.5)
-        tube([(X,y+.2,top),(X*1.04+R.uniform(-.4,.4),y-1.4,top-l*.45),(X*.7+R.uniform(-.8,.8),y-.6,top-l)],[.42,.5,.05],hr,h,3)
-    for i in range(34):
-        x=(i%17-8)/8; ry=i//17; y=-6.2*math.cos(x*1.25)+ry*1.2; X=6.3*math.sin(x*1.25); l=11-abs(x)*5.5+R.uniform(-1,1); top=2.4+abs(x)*3.6
-        tube([(X,y,top),(X*1.05,y-1.1,top-l*.4),(X*.72,y-.5,top-l)],[.95,1.05,.15],hr,h,4)
-    for i in range(150):
-        a=R.uniform(.6,math.tau-.6) if i%3 else R.uniform(0,math.tau); t=R.uniform(.1,1.05); p=V((math.sin(a)*math.sin(t)*7,-math.cos(a)*math.sin(t)*6.8+.3,7.8+math.cos(t)*8.3)); d=V((p.x*.4+R.uniform(-1,1),p.y*.4,1.6-t*1.9)); d.normalize()
-        tube([p,p+d*1.8+V((0,0,.3)),p+d*3.6+V((R.uniform(-1,1),0,-.6))],[1.0,.72,.05],hr,h,3)
+    bpy.ops.mesh.primitive_torus_add(major_radius=12.6,minor_radius=.95,location=(0,0,28)); o=bpy.context.object; o.scale=(1.03,.76,1); fin(o,mat((.2,.07,.03),.5,.2),e); box((0,-10.2,28),(3.6,1,3),mat((.8,.5,.08),.3,.1),e,bev=.4)
+    for x,z,c,r in((-6,41,(.8,.25,.03),.12),(6.4,35.5,(.07,.2,.4),-.1),(-6,22,(.5,.05,.03),.1),(6,20.5,(.8,.5,.08),-.15)): box((x,-9.45 if z>30 else -9.35,z),(3.8,.7,3.8),mat(c,.95,.7,1.6,'knit'),e,rot=(0,r,x*.05),bev=.2); [box((x+a_*1.75,(-9.45 if z>30 else -9.35)-.38,z+b_*1.75),(.5 if b_ in(-1,1) and abs(a_)<1 else .16,.12,.16 if b_ in(-1,1) and abs(a_)<1 else .5),mat((.9,.8,.6)),e,bev=0) for a_,b_ in((-.6,1),(0,1),(.6,1),(-.6,-1),(0,-1),(.6,-1),(-1,-.5),(-1,.4),(1,-.5),(1,.4))]
+    for z in(33,38,43): cyl((0,-10.5,z),1.1,.7,br,e,rot=(math.pi/2,0,0),bev=.2); [ball((dx,-10.9,z+dz),.13,mat(K),e,seg=8) for dx in(-.3,.3) for dz in(-.3,.3)]
+    torus((0,.6,50.2),8.0,2.5,red,e,64,20); torus((.3,1.0,53.2),7.2,2.2,red,e,64,20)
+    box((4.6,-11.3,43.5),(4.4,1.1,14.5),red,e,rot=(.0,-.04,0),bev=.4)
+    for i in range(5): box((3.4+i*.8,-11.3,35.4),(.45,.6,2.2),mat((.85,.75,.5)),e)
+    h=empty((0,-1-abs(look[1])*5,56+abs(look[1])*6),look[0],1,e); h.rotation_euler=(look[1],0,look[0])
+    # sculpted potato head, fused with a voxel remesh
+    P=[((0,0,11),(6.7,6.5,7.6)),((0,-.3,5),(7.2,6.5,5.4)),((0,-2.6,1.7),(4,3.5,2.7)),((0,-8.5,6.7),(2.05,2.0,2.0))]
+    for t in range(7): P.append(((0,-5.7-t*.38,12-t*.75),(.72+t*.1,1.2,1.2)))
+    for g in(-1,1): P+=[((g*4.2,-4.3,4.7),(2.9,2.3,2.3)),((g*1.6,-7.6,6.0),(1.05,1.3,1.0)),((g*3.3,-5,12.3),(2.7,1.3,1.0)),((g*7,.2,8),(1,1.7,2.3))]
+    fuse(P,sk,h,.28)
+    for g in(-1,1):
+        E=V((g*3.3,-4.75,9.6)); er=(2.55,2.0,2.3); ball(E,er,mat((.95,.93,.86),.12,0),h,seg=48); lx,lz=(g*-.25,0)
+        f=lambda o:tuple(E+V((lx,o,lz)))
+        ball(f(-1.52),(1.2,.45,1.22),mat((.35,.12,.01),.15,0),h); ball(f(-1.64),(1.08,.42,1.1),mat((.95,.42,.015),.15,0,emit=.12),h); ball(f(-1.78),(.72,.35,.74),mat((1,.62,.06),.15,0,emit=.2),h); ball(f(-1.86),(.5,.34,.52),mat(K,.08,0),h)
+        ball(tuple(E+V((lx-.42,-2.2,.5))),.27,mat(W,emit=2.5),h,seg=16); ball(tuple(E+V((lx+.35,-2.2,-.42))),.13,mat(W,emit=2),h,seg=12)
+        ls=mat((.66,.38,.25),.45,.3,1.2,'clay'); up=.17 if mood=='kind' else .5
+        for top,cov in((1,up),(-1,.13)): # eyelids: partial shells
+            vs=[];fs=[];n_=28;m_=8; zc=1-2*cov
+            for i in range(m_+1):
+                z=1-(1-zc)*i/m_; r=math.sqrt(max(0,1-z*z))
+                for q_ in range(n_): a=q_/n_*math.tau; vs.append((math.sin(a)*r*er[0]*1.09,-math.cos(a)*r*er[1]*1.09,top*z*er[2]*1.09))
+            for i in range(m_):
+                for q_ in range(n_): fs.append((i*n_+q_,i*n_+(q_+1)%n_,(i+1)*n_+(q_+1)%n_,(i+1)*n_+q_))
+            o=mesh(vs,fs,ls,True); o.location=E; o.rotation_euler=(0,g*.1*top,0); o.parent=h; sd=o.modifiers.new('s','SOLIDIFY'); sd.thickness=.22
+        ball((g*3.5,-6.05,6.55),(1.75,.75,.52),mat((.42,.19,.12),.5,.4,1.2,'clay'),h,rot=(0,g*.12,0))
+        ball((g*.85,-8.95,4.95),(.42,.5,.3),mat((.16,.04,.025),.5,0),h,seg=16)
+        # brows: overlapping plump strands
+        locks([(((g*(1.0+k*.52),-6.55+k*k*.035,14.0+math.sin(k/7*2.6)*.75),(g*(1.6+k*.52),-7+k*k*.04,14.7+math.sin(k/7*2.6)*.7),(g*(2.4+k*.52),-6.6+k*k*.055,14.2+math.sin(k/7*2.6)*.65)),dict(w=.52,th=.45,N=(0,-1,0),base=.75)) for k in range(8)],hr,h)
+        # handlebar moustache: one solid horn plus a ragged lower fringe
+        lock((g*-.3,-8.2,4.0),(g*4.0,-9.6,1.3),(g*6.9,-5.4,5.9),.95,.8,hr,h,base=.75,n=18,k=14)
+        locks([(((g*(1.2+k*.5),-7.7+k*.2,3.2),(g*(1.6+k*.55),-7.9+k*.24,2.3),(g*(2.2+k*.55),-7.3+k*.25,1.9+k*.12)),dict(w=.36,th=.3,N=(0,-1,0))) for k in range(8)],hr,h)
+    ball((0,-6.0,1.25),(1.75,.42,.42),mat((.36,.05,.045),.35,.1),h)
+    ball((0,.5,1.2),(6.7,5.2,4.6),hr,h)
+    B=[]
+    for lay in range(2):
+        N_=25-lay*2
+        for i in range(N_):
+            u=(i-(N_-1)/2)/((N_-1)/2); th=u*1.72; X=7.15*math.sin(th); Y=-.5-6.0*math.cos(th); z0=-.4+6.8*abs(u)**2.3; ln=11.4-2.6*abs(u)**1.5+R.uniform(-1.6,1.1)+lay*1.2; f_=math.cos(th)
+            B.append((((X,Y+.35+lay*.5,z0+.5),(X*1.1,Y-6.6*max(f_,.3)+lay*.7,z0-ln*.45),(X*.66+R.uniform(-.3,.3),Y-4.6*max(f_,.12),z0*.4-ln)),dict(w=.62+R.uniform(0,.2),th=.55,N=(math.sin(th),-math.cos(th),0),base=.7,n=14,k=10)))
+    bd=empty((0,0,0),0,1,h); bd.rotation_euler=(-look[1]*1.05,0,0); locks(B,hr,bd)
+    H=[]
+    def tuft(a,t,ln,w,up):
+        c_=V((math.sin(a)*math.sin(t)*6.7,-math.cos(a)*math.sin(t)*6.5,11+math.cos(t)*7.6)); n_=V((c_.x/6.7,c_.y/6.5,(c_.z-11)/7.6)).normalized(); d=V((math.sin(a),-math.cos(a),0)); 
+        H.append(((c_-n_*.4,c_+n_*1.5+d*ln*.42+V((0,0,up)),c_+n_*.7+d*ln*.85+V((R.uniform(-.8,.8),0,-ln*.42+up*.4))),dict(w=w,th=w*.42,N=tuple(n_),base=.55,n=10,k=8)))
+    for i in range(15): tuft(-1.5+i*3/14+R.uniform(-.12,.12),.33+abs(i-7)*.035+R.uniform(-.08,.06),R.uniform(2.6,5.2),R.uniform(.9,1.5),R.uniform(.2,2.6))
+    for i in range(14): tuft(R.uniform(-3.1,3.1),R.uniform(.05,.4),R.uniform(3.6,5),1.3,R.uniform(.6,1.7))
+    for g in(-1,1):
+        for i in range(9): tuft(g*(1.42+R.uniform(-.1,.35)),.75+i*.11,R.uniform(2.6,4.6),R.uniform(.9,1.5),R.uniform(-.6,1.5))
+        for i in range(24): tuft(g*R.uniform(1.8,3.14),R.uniform(.4,1.9),R.uniform(3,4.6),1.35,R.uniform(-.6,.5))
+    locks(H,hr,h)
     hands=[]
     for s,t,hr_ in((-1,armR,handR),(1,armL,handL)):
         sh=V((s*11.5,0,46)); t=V(t) if t else V((s*17,-3,23)); mid=(sh+t)/2+V((s*4,3.5,1)); 
