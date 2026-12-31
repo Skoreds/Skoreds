@@ -1,10 +1,10 @@
 import bpy,math,random,glob
 from mathutils import Vector as V
-R=random.Random(4); M={}
+R=random.Random(4); M={}; RIG={}
 HZ={'c':(.7,.8,1),'d0':60,'D':400}; SG=''
 FONT=next((p for p in ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf','/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf','/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'] if glob.glob(p)),None)
 def reset(*a,**k):
-    TP.clear(); return reset_(*a,**k)
+    TP.clear(); RIG.clear(); return reset_(*a,**k)
 def reset_(sky=(.35,.6,1),sky2=(.95,.75,.6),strength=.8,sun=4,sunrot=(.8,.25,-.6),suncol=(1,.9,.75),haze=None,D=420,d0=50):
     HZ.update(c=haze or sky2,d0=d0,D=D,s=strength)
     bpy.ops.wm.read_factory_settings(use_empty=True); M.clear()
@@ -177,25 +177,27 @@ def locks(L,m,par): # merge many strands into one mesh
     o=mesh(vs,fs,m,True); o.parent=par; return o
 def person(loc,rz=0,shirt=(.05,.28,.75),pants=(.1,.06,.04),skin=SK,hair=(.65,.16,.03),style='messy',arms=(0,0),face='happy',extra=None,sc=1,cheap=False,trim=(.86,.78,.6),belly=False,hatc=None,vest=False,out=(.1,.1),shoe=(.16,.055,.025)):
     e=empty(loc,rz,sc); c=mat(shirt,.62,.3,2.4,'clay'); s=mat(skin,.5,.18,5,'clay'); p=mat(pants,.7,.28,3,'clay'); h=mat(hair,.42,.25,6); tr=mat(trim,.7,.4,5,'clay'); wh=mat((.88,.87,.83),.6); sh=mat(shoe,.5,.15,5); k=mat(K,.12,0)
+    rg=RIG[e.name]=dict(e=e,legs=[],arms=[],a0=arms,eyes=[],mouth=None,base=tuple(loc),rz=rz,sc=sc,ph=R.uniform(0,6))
     for x in(-.505,.505):
-        box((x,0,1.28),(.99,1.0,1.5),p,e,bev=.05); box((x,-.06,.38),(1.02,1.16,.42),sh,e,bev=.07); box((x,-.07,.11),(1.07,1.24,.2),wh,e,bev=.04)
-        for q in(0,1): box((x,-.42-q*.17,.6),(.52,.07,.045),wh,e,bev=.015)
+        lg=empty((x,0,2),0,1,e); rg['legs'].append(lg)
+        box((0,0,-.72),(.99,1.0,1.5),p,lg,bev=.05); box((0,-.06,-1.62),(1.02,1.16,.42),sh,lg,bev=.07); box((0,-.07,-1.89),(1.07,1.24,.2),wh,lg,bev=.04)
+        for q in(0,1): box((0,-.42-q*.17,-1.4),(.52,.07,.045),wh,lg,bev=.015)
     box((0,0,3),(2.02,1.04,2),c,e,bev=.09)
     if belly: ball((0,-.36,2.85),(1.02,.86,.98),c,e)
     if vest: box((0,-.5,3.0),(.5,.1,1.95),tr,e,bev=.03); [cyl((.0,-.57,2.4+q*.4),.055,.06,wh,e,rot=(math.pi/2,0,0),seg=10) for q in range(4)]
     for sg,a,ou in((-1,arms[0],out[0]),(1,arms[1],out[1])):
-        q=empty((sg*1.52,0,3.8),0,1,e); q.rotation_euler=(-a,-sg*ou,0)
+        q=empty((sg*1.52,0,3.8),0,1,e); q.rotation_euler=(-a,-sg*ou,0); rg['arms'].append(q)
         box((0,0,-.42),(1,1.03,1.3),c,q,bev=.1); box((0,0,-1.12),(1.08,1.1,.2),tr,q,bev=.06); box((0,0,-1.5),(.93,.95,.62),s,q,bev=.17)
-    hd=empty((0,0,4),0,1,e); cyl((0,0,.7),.75,1.36,s,hd,bev=.24)
+    hd=empty((0,0,4),0,1,e); rg['head']=hd; cyl((0,0,.7),.75,1.36,s,hd,bev=.24)
     F=lambda x,z,o=0:(x,-math.sqrt(max(.01,.75**2-x*x))-o,z)
     for g in(-1,1):
-        x=g*.27; ball(F(x,.74,-.03),(.115,.06,.2),k,hd,rot=(0,0,g*.36),seg=20); ball(F(x-.035,.83,.02),.045,mat(W,emit=1.6),hd,seg=8); ball(F(x+.035,.66,.02),.025,mat(W,emit=1.6),hd,seg=8)
+        x=g*.27; ey=empty((0,0,.74),0,1,hd); rg['eyes'].append(ey); FE=lambda x_,z_,o_:(F(x_,0,o_)[0],F(x_,0,o_)[1],z_-.74); ball(FE(x,.74,-.03),(.115,.06,.2),k,ey,rot=(0,0,g*.36),seg=20); ball(FE(x-.035,.83,.02),.045,mat(W,emit=1.6),ey,seg=8); ball(FE(x+.035,.66,.02),.025,mat(W,emit=1.6),ey,seg=8)
         t={'happy':.03,'sad':-.07,'fear':.09}.get(face,0); tube([F(g*.16,1.06+t,.01),F(g*.28,1.1+abs(t)*.3,.01),F(g*.43,1.05-t,.01)],[.02,.034,.012],mat(tuple(a*.45 for a in hair)),hd,3)
         for q in(0,1): tube([F(g*(.36),.84-q*.07,.0),F(g*(.43),.89-q*.07,.01)],[.016,.005],k,hd,2)
     if extra!='beard':
         if face=='happy': tube([F(-.2,.42,.005),F(-.1,.34,.01),F(.1,.34,.01),F(.2,.42,.005)],.024,k,hd,3)
-        elif face=='fear': ball(F(0,.36,-.02),(.12,.05,.16),mat((.09,.005,.01),.3),hd,seg=20); ball(F(0,.29,.0),(.07,.045,.06),mat((.6,.1,.1),.4),hd,seg=12)
-        elif face=='open': ball(F(0,.38,-.03),(.23,.06,.15),mat((.12,.005,.01),.3),hd,seg=20); box(F(0,.47,.0),(.32,.05,.06),wh,hd,bev=.02)
+        elif face=='fear': rg['mouth']=ball(F(0,.36,-.02),(.12,.05,.16),mat((.09,.005,.01),.3),hd,seg=20); ball(F(0,.29,.0),(.07,.045,.06),mat((.6,.1,.1),.4),hd,seg=12)
+        elif face=='open': rg['mouth']=ball(F(0,.38,-.03),(.23,.06,.15),mat((.12,.005,.01),.3),hd,seg=20); box(F(0,.47,.0),(.32,.05,.06),wh,hd,bev=.02)
         else: tube([F(-.17,.36,.005),F(-.06,.42,.01),F(.06,.36,.01),F(.17,.41,.005)],.024,k,hd,3)
     # hair: grooved strands radiating from the crown
     n=22 if cheap else 38; L=[]; tidy=style in('bun','straw','hat','tall','chef'); hat=style in('straw','hat','tall','chef')
@@ -313,7 +315,8 @@ def fuse(P,m,par,vox):
 def giant(loc,rz=0,sc=1,armR=None,armL=None,handR=(0,0,0),handL=(0,0,0),look=(0,0),curl=.35,mood='kind',handsc=1.0):
     """height ~74, faces -Y; arm targets in local coordinates"""
     e=empty(loc,rz,sc); g=mat((.06,.13,.05),.9,.55,1.2,'stripe',(.13,.21,.075)); gp=mat((.075,.15,.055),.85,.5,1.0,'clay'); red=mat((.52,.03,.02),.95,.8,1.7,'knit'); br=mat((.16,.07,.03),.8,.5,.6,'wood'); sk=mat((.8,.52,.36),.42,.4,.42,'skin',(.5,.26,.155)); hr=mat((.085,.036,.017),.38,.2,1.2)
-    for s in(-1,1): tube([(s*5,0,22),(s*5.4,0,12),(s*5.4,0,3)],[4.6,4.2,4],br,e); ball((s*5.6,-3,2),(4.6,7.6,3.2),mat((.07,.03,.02),.5,.2),e); cyl((s*5.4,0,6),5,2,mat((.75,.62,.45),.9,.5),e,bev=.8)
+    rg=RIG[e.name]=dict(e=e,legs=[],gaze=[],hands=[],set=[],giant=1,ph=0,base=tuple(loc),rz=rz,sc=sc)
+    for s in(-1,1): lg=empty((0,0,24),0,1,e); rg['legs'].append(lg); tube([(s*5,0,-1),(s*5.4,0,-12),(s*5.4,0,-21)],[4.6,4.2,4],br,lg); ball((s*5.6,-3,-22),(4.6,7.6,3.2),mat((.07,.03,.02),.5,.2),lg); cyl((s*5.4,0,-18),5,2,mat((.75,.62,.45),.9,.5),lg,bev=.8)
     # coat profile
     prof=[(14.6,13),(14.0,20),(12.7,27.4),(13.9,33),(14.4,41),(12.4,48),(6,52.5),(0,53)]
     me=bpy.data.meshes.new('b'); n=64; vs=[(math.sin(i/n*math.tau)*r,-math.cos(i/n*math.tau)*r*.72,z) for r,z in prof for i in range(n)]; fs=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(len(prof)-1) for i in range(n)]; me.from_pydata(vs,[],fs); o=bpy.data.objects.new('b',me); bpy.context.collection.objects.link(o); u=o.modifiers.new('s','SUBSURF'); u.levels=2; u.render_levels=2; fin(o,g,e)
@@ -331,8 +334,8 @@ def giant(loc,rz=0,sc=1,armR=None,armL=None,handR=(0,0,0),handL=(0,0,0),look=(0,
     fuse(P,sk,h,.28)
     for g in(-1,1):
         E=V((g*3.3,-4.75,9.6)); er=(2.55,2.0,2.3); ball(E,er,mat((.95,.93,.86),.12,0),h,seg=48); lx,lz=(g*-.25,0)
-        f=lambda o:tuple(E+V((lx,o,lz)))
-        ball(f(-1.52),(1.2,.45,1.22),mat((.35,.12,.01),.15,0),h); ball(f(-1.64),(1.08,.42,1.1),mat((.95,.42,.015),.15,0,emit=.12),h); ball(f(-1.78),(.72,.35,.74),mat((1,.62,.06),.15,0,emit=.2),h); ball(f(-1.86),(.5,.34,.52),mat(K,.08,0),h)
+        gz=empty(tuple(E),0,1,h); rg['gaze'].append(gz); f=lambda o:(lx,o,lz)
+        ball(f(-1.52),(1.2,.45,1.22),mat((.35,.12,.01),.15,0),gz); ball(f(-1.64),(1.08,.42,1.1),mat((.95,.42,.015),.15,0,emit=.12),gz); ball(f(-1.78),(.72,.35,.74),mat((1,.62,.06),.15,0,emit=.2),gz); ball(f(-1.86),(.5,.34,.52),mat(K,.08,0),gz)
         ball(tuple(E+V((lx-.42,-2.2,.5))),.27,mat(W,emit=2.5),h,seg=16); ball(tuple(E+V((lx+.35,-2.2,-.42))),.13,mat(W,emit=2),h,seg=12)
         ls=mat((.66,.38,.25),.45,.3,1.2,'clay'); up=.17 if mood=='kind' else .5
         for top,cov in((1,up),(-1,.13)): # eyelids: partial shells
@@ -369,16 +372,29 @@ def giant(loc,rz=0,sc=1,armR=None,armL=None,handR=(0,0,0),handL=(0,0,0),look=(0,
         for i in range(9): tuft(g*(1.42+R.uniform(-.1,.35)),.75+i*.11,R.uniform(2.6,4.6),R.uniform(.9,1.5),R.uniform(-.6,1.5))
         for i in range(24): tuft(g*R.uniform(1.8,3.14),R.uniform(.4,1.9),R.uniform(3,4.6),1.35,R.uniform(-.6,.5))
     locks(H,hr,h)
-    hands=[]
+    def setlook(yaw,pitch): h.location=(0,-1-abs(pitch)*5,56+abs(pitch)*6); h.rotation_euler=(pitch,0,yaw); bd.rotation_euler=(-pitch*1.05,0,0)
+    rg['look']=setlook; rg['head']=h; rg['hands']=hands=[]
     for s,t,hr_ in((-1,armR,handR),(1,armL,handL)):
-        sh=V((s*11.5,0,46)); t=V(t) if t else V((s*17,-3,23)); mid=(sh+t)/2+V((s*4,3.5,1)); 
-        ball(sh,(4.9,4.6,5),gp,e); tube([sh,sh.lerp(mid,.6),mid,mid.lerp(t,.45),t],[4.7,4.6,4.2,3.9,3.6],gp,e,10)
-        d=(t-mid).normalized(); tube([t-d*1.2,t+d*1.8],[4.1,4],red,e,10); hd=hand(e,t+d*7.0*handsc,hr_,handsc,curl,left=s); hands.append(hd)
+        t=V(t) if t else V((s*17,-3,23)); sh=V((s*11.5,0,46)); ball(sh,(4.9,4.6,5),gp,e)
+        def pts(t,s=s,sh=sh):
+            t=V(t); mid=(sh+t)/2+V((s*4,3.5,1)); d=(t-mid).normalized(); return [sh,sh.lerp(mid,.6),mid,mid.lerp(t,.45),t],[t-d*1.2,t+d*1.8],t+d*7.0*handsc
+        A,Cf,hp=pts(t); a_=tube(A,[4.7,4.6,4.2,3.9,3.6],gp,e,10); c_=tube(Cf,[4.1,4],red,e,10); hd=hand(e,hp,hr_,handsc,curl,left=s); hands.append(hd)
+        def seta(t,rot=None,a_=a_,c_=c_,hd=hd,pts=pts):
+            A,Cf,hp=pts(t)
+            for o_,P_ in((a_,A),(c_,Cf)):
+                for q,p_ in zip(o_.data.splines[0].points,P_): q.co=(*p_,1)
+                o_.data.update_tag()
+            hd.location=hp
+            if rot: hd.rotation_euler=rot
+            return hp
+        rg['set'].append(seta)
     return e,h,hands
 def cam(loc,at,lens=32,fstop=None):
     c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); bpy.context.collection.objects.link(o); o.location=loc; o.rotation_euler=(V(at)-V(loc)).to_track_quat('-Z','Y').to_euler(); c.lens=lens; c.sensor_fit='VERTICAL'; c.sensor_height=36; c.clip_end=3000
     if fstop: c.dof.use_dof=True; c.dof.focus_distance=(V(at)-V(loc)).length; c.dof.aperture_fstop=fstop
     bpy.context.scene.camera=o; return o
+def setup(w,h,spp):
+    s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.samples=spp; s.cycles.use_denoising=True; s.cycles.max_bounces=3; s.cycles.transparent_max_bounces=32; c=s.cycles; c.max_bounces=2; c.diffuse_bounces=1; c.glossy_bounces=1; c.transmission_bounces=0; c.volume_bounces=0; c.caustics_reflective=False; c.caustics_refractive=False; c.use_adaptive_sampling=False; c.denoising_prefilter='FAST'; s.render.use_persistent_data=True; s.render.resolution_x=w; s.render.resolution_y=h; s.view_settings.look='AgX - Medium High Contrast' if s.view_settings.view_transform=='AgX' else 'None'; s.render.image_settings.file_format='PNG'; return s
 def render(path,w=540,h=960,spp=32):
     s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.samples=spp; s.cycles.use_denoising=True; s.cycles.max_bounces=4; s.cycles.transparent_max_bounces=48; s.render.resolution_x=w; s.render.resolution_y=h; s.render.filepath=path; s.view_settings.look='AgX - Medium High Contrast' if s.view_settings.view_transform=='AgX' else 'None'
     import time; t=time.time(); bpy.ops.render.render(write_still=True); print('RENDER',path,round(time.time()-t,1))
