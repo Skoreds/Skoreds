@@ -1,0 +1,1 @@
+cd $(dirname $0); grep '^[a-z0-9]*$' names.txt | TH=2 xargs -P 2 -I{} sh -c 'bl/bin/python -W ignore src/film.py $PWD 540 6 12 film {} 2>&1 | grep -E "^OK|Error|film.py" >> film.log'; echo DONE $(ls film/0*.png | wc -l)
