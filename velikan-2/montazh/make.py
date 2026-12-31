@@ -16,13 +16,13 @@ def frame(t):
         a=min(1,t/.22); s=1+1.9*(a-1)**3+.9*(a-1)**2; s=max(.05,s)*(1 if t<2.0 else (2.2-t)/.2+.001); q=TT.resize((max(1,int(980*s)),max(1,int(420*s))),Image.BICUBIC); im.paste(q,((W-q.width)//2,250-q.height//2),q)
     for k,a,b in G:
         if a<=t<b:
-            q=I[k]; s=.72+.28*min(1,(t-a)/.09)+(.06*math.sin(math.pi*min(1,(t-a)/.16))); q=q.resize((int(1080*s),int(300*s)),Image.BICUBIC); im.paste(q,((W-q.width)//2,1530-q.height//2),q); break
+            q=I[k]; s=.72+.28*min(1,(t-a)/.09)+(.06*math.sin(math.pi*min(1,(t-a)/.16))); q=q.resize((int(1080*s),int(300*s)),Image.BICUBIC); im.paste(q,((W-q.width)//2,(1610 if 11.2<=t<12.95 else 1530)-q.height//2),q); break
     return im
 if __name__=='__main__':
     inp=['-ss',str(A),'-t',str(Z-A),'-i','golos/ref.mp3']; fl=['[1:a]aresample=44100,aformat=channel_layouts=stereo,volume=1.0,apad[v]']; mix='[v]'; n=1
     for k,t,v in S:
         if A<=t<Z: n+=1; inp+=['-i',f'sfx/{k}.mp3']; d=int((t-A)*1000); fl.append(f'[{n}:a]aresample=44100,aformat=channel_layouts=stereo,loudnorm=I=-20:TP=-3,aresample=44100,volume={v*.75},adelay={d}|{d}[s{n}]'); mix+=f'[s{n}]'
-    fl.append(f'{mix}amix=inputs={n}:normalize=0:duration=longest,alimiter=limit=.89,atrim=0:{Z-A}[a]')
+    fl.append(f'{mix}amix=inputs={n}:normalize=0:duration=longest,alimiter=limit=.8:level=0,atrim=0:{Z-A}[a]')
     p=sp.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-',*inp,'-filter_complex',';'.join(fl),'-map','0:v','-map','[a]','-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-t',str(Z-A),'-movflags','+faststart',out],stdin=sp.PIPE)
     for i in range(int(round((Z-A)*FPS))): p.stdin.write(frame(A+i/FPS).tobytes())
     p.stdin.close(); print('rc',p.wait())
